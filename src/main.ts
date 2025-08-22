@@ -24,7 +24,7 @@ export default class MultiStateCheckBoxSwitcherPlugin extends Plugin {
             id: "toggle-three-state",
             name: "Toggle 3-state checkbox",
             editorCallback: (editor: Editor, view: MarkdownView) => {
-                const pattern = /- \[.\] /;
+                const pattern = /[-,\*] \[.\] /;
                 let currentCursorPosition = editor.getCursor();
                 const startSelectionLineNo = editor.getCursor("from");
                 const endSelectionLineNo = editor.getCursor("to");
@@ -41,11 +41,11 @@ export default class MultiStateCheckBoxSwitcherPlugin extends Plugin {
                         continue;
                     }
 
-                    if (currentLine.trimStart().startsWith("- [ ] ")) {
+                    if (currentLine.trimStart().startsWith("- [ ] ") || currentLine.trimStart().startsWith("* [ ] ")) {
                         newLine = currentLine.replace(pattern, "- [/] ");
-                    } else if (currentLine.trimStart().startsWith("- [/] ")) {
+                    } else if (currentLine.trimStart().startsWith("- [/] ") || currentLine.trimStart().startsWith("* [/] ")) {
                         newLine = currentLine.replace(pattern, "- [x] ");
-                    } else if (currentLine.trimStart().startsWith("- [x] ")) {
+                    } else if (currentLine.trimStart().startsWith("- [x] ") || currentLine.trimStart().startsWith("* [x] ")) {
                         newLine = currentLine.replace(pattern, "- [ ] ");
                     } else {
                         newLine = "- [ ] " + currentLine;
@@ -66,7 +66,7 @@ export default class MultiStateCheckBoxSwitcherPlugin extends Plugin {
             id: "toggle-additional-states",
             name: "Toggle Additional states",
             editorCallback: (editor: Editor, view: MarkdownView) => {
-                const pattern = /- \[.\] /;
+                const pattern = /[-,\*] \[.\] /;
                 const allStates = this.settings.AdditionalStates;
                 const currentCursorPosition = editor.getCursor();
                 const startSelectionLineNo = editor.getCursor("from");
@@ -80,10 +80,11 @@ export default class MultiStateCheckBoxSwitcherPlugin extends Plugin {
                     const currentLine = editor.getLine(lineNo);
                     let newLine = currentLine;
 
-                    let currentStateIdx = allStates.findIndex((s) =>
-                        currentLine.trimStart().startsWith(`- [${s.value}] `)
+                    let currentStateIdx = allStates.findIndex((s) => 
+                        currentLine.trimStart().startsWith(`- [${s.value}] `) + 
+                        currentLine.trimStart().startsWith(`* [${s.value}] `)
                     );
-
+                    
                     let nextState: IStateItem;
                     do {
                         currentStateIdx++;
